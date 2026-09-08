@@ -1,0 +1,27 @@
+{
+  "name": "poulsbrvm",
+  "owner": {
+    "name": "Pouls BRVM",
+    "url": "https://poulsbrvm.com/"
+  },
+  "metadata": {
+    "description": "Plugins Pouls BRVM pour Claude Code.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "poulsbrvm",
+      "source": "./plugins/poulsbrvm",
+      "description": "Analyse du marché BRVM dans Claude : cours, indices, dividendes, comptes annuels, filtres de la cote et suivi de portefeuille, en lecture seule.",
+      "version": "0.4.0",
+      "author": {
+        "name": "Pouls BRVM",
+        "url": "https://poulsbrvm.com/"
+      },
+      "homepage": "https://poulsbrvm.com/",
+      "license": "MIT",
+      "category": "finance",
+      "keywords": ["brvm", "bourse", "finance", "uemoa", "afrique", "actions"]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "poulsbrvm": {
+      "type": "http",
+      "url": "https://poulsbrvm-mcp.borielflowai.cloud/mcp"
+    }
+  }
+}
