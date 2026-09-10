@@ -12,13 +12,13 @@
     {
       "name": "poulsbrvm",
       "source": "./plugins/poulsbrvm",
-      "description": "Analyse du marché BRVM dans Claude : cours, indices, dividendes, comptes annuels, filtres de la cote et suivi de portefeuille, en lecture seule.",
+      "description": "Analyse du marché BRVM dans Claude : cours, indices, dividendes, comptes annuels, filtres de la cote et suivi de portefeuille, en lecture seule. Nécessite un compte Pouls BRVM avec un abonnement Semestriel ou Annuel : l'authentification OAuth se fait au premier /mcp.",
       "version": "0.4.0",
       "author": {
         "name": "Pouls BRVM",
         "url": "https://poulsbrvm.com/"
       },
-      "homepage": "https://poulsbrvm.com/",
+      "homepage": "https://poulsbrvm.com/claude",
       "license": "MIT",
       "category": "finance",
       "keywords": ["brvm", "bourse", "finance", "uemoa", "afrique", "actions"]

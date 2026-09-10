@@ -23,6 +23,9 @@ page de connexion qui s'ouvre dans le navigateur.
 L'accès exige un compte Pouls BRVM disposant d'un abonnement **Semestriel** ou
 **Annuel** actif. Les abonnements se gèrent sur [poulsbrvm.com](https://poulsbrvm.com/).
 
+Le guide d'installation pas à pas est publié sur
+[poulsbrvm.com/claude](https://poulsbrvm.com/claude).
+
 ## Contenu
 
 | Composant | Rôle |
