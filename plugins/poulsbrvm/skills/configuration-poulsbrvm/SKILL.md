@@ -1,59 +1,51 @@
 ---
 name: configuration-poulsbrvm
-description: Guide l'utilisateur dans la connexion du serveur MCP Pouls BRVM et diagnostique les échecs d'authentification. À utiliser à la première installation du plugin, quand un outil `poulsbrvm` répond une erreur d'authentification ou d'accès refusé, ou quand l'utilisateur demande comment connecter son compte Pouls BRVM.
+description: Configure et vérifie la connexion au serveur MCP Pouls BRVM. À utiliser à la première installation du plugin, quand un outil BRVM répond « non autorisé », quand l'utilisateur demande à se connecter à son compte Pouls BRVM, ou quand le serveur poulsbrvm n'apparaît pas dans la liste des serveurs MCP.
 ---
 
-# Connexion du serveur Pouls BRVM
+# Configuration du plugin Pouls BRVM
 
-Le plugin embarque un serveur MCP distant qui exige une connexion OAuth avant
-que ses outils ne répondent. Aucune clé d'API n'est à saisir : l'utilisateur se
-connecte avec son compte Pouls BRVM habituel, dans une page servie par le
-serveur.
+Le plugin embarque un seul serveur MCP distant, `poulsbrvm`, sur
+`https://poulsbrvm-mcp.borielflowai.cloud/mcp`. Il n'y a **ni clé d'API à saisir, ni variable
+d'environnement à définir** : l'authentification passe par OAuth 2.1 avec PKCE et enregistrement
+dynamique du client. Le serveur est son propre serveur d'autorisation, adossé aux comptes du site
+Pouls BRVM.
 
-## Prérequis
+## Déroulé attendu
 
-L'accès est réservé aux comptes Pouls BRVM disposant d'un abonnement
-**Semestriel** ou **Annuel** actif. Un compte gratuit ou dont l'abonnement a
-expiré peut se connecter mais recevra un refus d'accès sur les outils. Les
-abonnements se gèrent sur poulsbrvm.com, jamais depuis Claude.
+1. Après l'installation du plugin, redémarrer Claude Code — le serveur n'est monté qu'au démarrage
+   de la session suivante.
+2. Lancer `/mcp` : `poulsbrvm` doit apparaître avec le statut « needs authentication ».
+3. Choisir l'authentification. Le navigateur s'ouvre sur la page de connexion hébergée par le
+   serveur ; l'utilisateur saisit ses identifiants Pouls BRVM habituels.
+4. Le statut passe à « connected » et les dix-sept outils deviennent appelables.
 
-## Première connexion
+Les identifiants ne sont jamais stockés par le serveur MCP : ils sont vérifiés auprès du site
+Pouls BRVM, qui renvoie un jeton d'accès d'une heure et un jeton de rafraîchissement de trente jours.
 
-1. Vérifier que le serveur est bien chargé : `/mcp` liste les serveurs MCP
-   disponibles et leur état. `poulsbrvm` doit y figurer.
-2. S'il est marqué comme nécessitant une authentification, le sélectionner et
-   lancer la connexion. Le navigateur s'ouvre sur la page de connexion Pouls
-   BRVM.
-3. Saisir l'adresse e-mail et le mot de passe du compte, puis autoriser l'accès
-   demandé (portée `pouls:market`).
-4. Revenir dans Claude. Les outils du serveur sont désormais utilisables.
+## Prérequis d'abonnement
 
-Ne jamais ouvrir directement l'URL de connexion dans un navigateur : elle exige
-une demande d'autorisation en cours et répond une erreur si on l'appelle seule.
-Le seul chemin valable est celui lancé par `/mcp`.
+L'accès exige un compte Pouls BRVM avec un abonnement **Semestriel ou Annuel** actif. Les formules
+Mensuel, Trimestriel et Parrainage sont refusées par le serveur, ainsi que tout abonnement expiré,
+suspendu ou résilié. Le droit d'accès est revérifié à chaque requête : une résiliation coupe l'accès
+immédiatement, sans attendre l'expiration du jeton.
+
+Si la connexion est refusée pour ce motif, ne pas chercher de contournement technique : indiquer à
+l'utilisateur que la formule en cours ne donne pas accès au MCP et le renvoyer vers la page
+d'abonnement de https://poulsbrvm.com/.
 
 ## Diagnostic
 
-**Le serveur n'apparaît pas dans `/mcp`.** Le plugin n'est pas activé.
-Vérifier avec `/plugin` que `poulsbrvm` est bien installé et activé, puis
-redémarrer la session.
+| Symptôme | Cause probable | Action |
+| --- | --- | --- |
+| `poulsbrvm` absent de `/mcp` | session non redémarrée après installation | redémarrer Claude Code |
+| Statut « failed » | serveur injoignable | vérifier https://poulsbrvm-mcp.borielflowai.cloud/health |
+| Connexion refusée après saisie | abonnement non éligible ou expiré | renvoyer vers la page d'abonnement |
+| Un outil répond 401 en cours de session | jeton expiré ou abonnement résilié | relancer `/mcp` et se réauthentifier |
+| Le screener renvoie moins de résultats qu'attendu | résultats premium non débloqués | vérifier que la session est bien authentifiée |
 
-**Erreur d'authentification ou 401.** La session OAuth a expiré ou a été
-révoquée. Relancer la connexion depuis `/mcp`.
+## Portée : lecture seule
 
-**Accès refusé alors que la connexion a réussi.** Le compte n'a pas
-d'abonnement Semestriel ou Annuel actif, ou celui-ci est arrivé à échéance.
-C'est un état attendu, pas une panne : l'indiquer à l'utilisateur et le
-renvoyer vers son espace de compte sur poulsbrvm.com. Ne pas proposer de
-contournement.
-
-**Un outil de compte répond vide.** `get_portfolio`, `get_alerts` et
-`get_notifications` ne lisent que les données du compte connecté. Un
-portefeuille vide renvoie légitimement un résultat vide.
-
-## Ce que le serveur ne fait pas
-
-Tous les outils sont en lecture seule. Aucun ne passe d'ordre de bourse, ne
-crée d'alerte, ne modifie une position ni ne supprime quoi que ce soit. Si
-l'utilisateur demande une action de ce type, expliquer qu'elle se fait sur
-poulsbrvm.com et ne tenter aucun appel d'outil.
+Le serveur n'expose aucune écriture. Aucune alerte, position, notification ou transaction ne peut
+être créée, modifiée ou supprimée. Si l'utilisateur demande une telle action, le dire clairement
+plutôt que de tenter un appel : le renvoyer vers l'interface web de Pouls BRVM.
