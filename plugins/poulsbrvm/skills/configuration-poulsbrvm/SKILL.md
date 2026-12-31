@@ -18,21 +18,21 @@ Pouls BRVM.
 2. Lancer `/mcp` : `poulsbrvm` doit apparaître avec le statut « needs authentication ».
 3. Choisir l'authentification. Le navigateur s'ouvre sur la page de connexion hébergée par le
    serveur ; l'utilisateur saisit ses identifiants Pouls BRVM habituels.
-4. Le statut passe à « connected » et les dix-sept outils deviennent appelables.
+4. Le statut passe à « connected » et les outils deviennent appelables.
 
 Les identifiants ne sont jamais stockés par le serveur MCP : ils sont vérifiés auprès du site
 Pouls BRVM, qui renvoie un jeton d'accès d'une heure et un jeton de rafraîchissement de trente jours.
 
 ## Prérequis d'abonnement
 
-L'accès exige un compte Pouls BRVM avec un abonnement **Semestriel ou Annuel** actif. Les formules
-Mensuel, Trimestriel et Parrainage sont refusées par le serveur, ainsi que tout abonnement expiré,
-suspendu ou résilié. Le droit d'accès est revérifié à chaque requête : une résiliation coupe l'accès
-immédiatement, sans attendre l'expiration du jeton.
+L'accès exige un compte Pouls BRVM avec un **abonnement en cours**, quelle que soit sa durée :
+Mensuel, Trimestriel, Semestriel, Annuel et premium offert ouvrent le serveur de la même façon. Seul
+un abonnement absent, expiré ou résilié ferme l'accès. Le droit est revérifié à chaque requête : une
+résiliation coupe l'accès immédiatement, sans attendre l'expiration du jeton.
 
 Si la connexion est refusée pour ce motif, ne pas chercher de contournement technique : indiquer à
-l'utilisateur que la formule en cours ne donne pas accès au MCP et le renvoyer vers la page
-d'abonnement de https://poulsbrvm.com/.
+l'utilisateur que le compte n'a pas d'abonnement en cours et le renvoyer vers la page d'abonnement de
+https://poulsbrvm.com/.
 
 ## Diagnostic
 
@@ -40,12 +40,18 @@ d'abonnement de https://poulsbrvm.com/.
 | --- | --- | --- |
 | `poulsbrvm` absent de `/mcp` | session non redémarrée après installation | redémarrer Claude Code |
 | Statut « failed » | serveur injoignable | vérifier https://poulsbrvm-mcp.borielflowai.cloud/health |
-| Connexion refusée après saisie | abonnement non éligible ou expiré | renvoyer vers la page d'abonnement |
+| Connexion refusée après saisie | aucun abonnement en cours sur le compte | renvoyer vers la page d'abonnement |
 | Un outil répond 401 en cours de session | jeton expiré ou abonnement résilié | relancer `/mcp` et se réauthentifier |
 | Le screener renvoie moins de résultats qu'attendu | résultats premium non débloqués | vérifier que la session est bien authentifiée |
 
-## Portée : lecture seule
+## Portée : ce que le serveur peut changer
 
-Le serveur n'expose aucune écriture. Aucune alerte, position, notification ou transaction ne peut
-être créée, modifiée ou supprimée. Si l'utilisateur demande une telle action, le dire clairement
-plutôt que de tenter un appel : le renvoyer vers l'interface web de Pouls BRVM.
+Les outils de marché, d'analyse et de filtres lisent seulement. Les outils préfixés `poulsbrvm_`
+écrivent sur le compte connecté : portefeuilles, opérations, alertes, communauté, stratégies et
+affichage du Trading Studio ouvert. Ils ne s'appellent que sur une demande explicite, avec une
+cible sans ambiguïté, et cinq d'entre eux suppriment définitivement — demander confirmation avant.
+
+Trois choses restent hors de portée du serveur : l'abonnement et son paiement, les codes promo, le
+numéro WhatsApp et son consentement. Les outils correspondants les lisent et renvoient le lien de
+la page où les changer ; ne jamais annoncer une résiliation, un paiement ou un changement de
+numéro comme effectué.

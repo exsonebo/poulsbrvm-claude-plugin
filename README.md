@@ -2,13 +2,17 @@
 
 Plugin Claude Code donnant accès aux données de la Bourse régionale des valeurs
 mobilières (BRVM) : cours et fiches des sociétés cotées, résumé de séance et
-indices, historiques de prix, dividendes, comptes annuels, comparaisons,
-filtres de valorisation et signaux techniques, ainsi que le portefeuille, les
-alertes et les notifications du compte connecté.
+indices, historiques de prix, dividendes, comptes annuels et rapports publiés
+avec la source de chaque chiffre, comparaisons, filtres de valorisation et
+signaux techniques, ainsi que le portefeuille, les alertes, les notifications
+et le Trading Studio du compte connecté.
 
-Toutes les données sont en francs CFA (XOF) et accompagnées de leur date de
-séance. **Le plugin est strictement en lecture seule** : il ne passe aucun ordre
-de bourse et ne modifie aucune donnée de compte.
+Les données de marché sont en francs CFA (XOF) et accompagnées de leur date de
+séance ; les comptes gardent la devise et l'unité de chaque rapport. Le plugin
+ne passe aucun ordre de bourse. Il peut modifier le compte connecté
+(portefeuilles, opérations, alertes, communauté, stratégies, affichage du
+Trading Studio) uniquement sur demande explicite, et demande confirmation
+avant toute suppression.
 
 ## Installation
 
@@ -20,8 +24,8 @@ de bourse et ne modifie aucune donnée de compte.
 Puis connectez votre compte : `/mcp`, sélectionnez `poulsbrvm` et suivez la
 page de connexion qui s'ouvre dans le navigateur.
 
-L'accès exige un compte Pouls BRVM disposant d'un abonnement **Semestriel** ou
-**Annuel** actif. Les abonnements se gèrent sur [poulsbrvm.com](https://poulsbrvm.com/).
+L'accès exige un compte Pouls BRVM avec un abonnement en cours, quelle que soit
+la formule. Les abonnements se gèrent sur [poulsbrvm.com](https://poulsbrvm.com/).
 
 Le guide d'installation pas à pas est publié sur
 [poulsbrvm.com/claude](https://poulsbrvm.com/claude).
@@ -30,7 +34,7 @@ Le guide d'installation pas à pas est publié sur
 
 | Composant | Rôle |
 | --- | --- |
-| Serveur MCP `poulsbrvm` | 17 outils de marché et de compte, en lecture seule |
+| Serveur MCP `poulsbrvm` | 54 outils : marché, analyse, filtres, rapports publiés, compte et Trading Studio |
 | `/seance` | Résumé de la dernière séance : indices, volumes, hausses et baisses |
 | `/valeur <société>` | Fiche complète d'une valeur cotée |
 | `/filtrer <critères>` | Filtre la cote sur des critères fondamentaux ou techniques |

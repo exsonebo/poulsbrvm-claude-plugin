@@ -1,12 +1,13 @@
 ---
 name: analyse-marche-brvm
-description: Méthode d'analyse du marché BRVM avec les outils Pouls BRVM — enchaînement des outils, pièges des données et règles de restitution. À utiliser dès qu'une question porte sur une action cotée à la BRVM, un indice BRVM (Composite, 30, Prestige), un dividende, un comparatif de valeurs, un filtre technique ou fondamental sur la cote, ou le portefeuille Pouls BRVM de l'utilisateur.
+description: Méthode d'analyse du marché BRVM avec les outils Pouls BRVM — enchaînement des outils, pièges des données et règles de restitution. À utiliser dès qu'une question porte sur une action cotée à la BRVM, un indice BRVM (Composite, 30, Prestige), un dividende, les comptes ou les rapports publiés d'une société, un comparatif de valeurs, un filtre technique ou fondamental sur la cote, ou le portefeuille Pouls BRVM de l'utilisateur.
 ---
 
 # Analyser le marché BRVM
 
-Dix-sept outils en lecture seule, groupés en quatre familles : marché, analyse, filtres et compte
-connecté. Ce guide dit lequel appeler, dans quel ordre, et ce que les données ne disent pas.
+Ce guide couvre les outils de lecture — marché, analyse, filtres et compte connecté : lequel
+appeler, dans quel ordre, et ce que les données ne disent pas. Le serveur expose en plus des outils
+préfixés `poulsbrvm_` qui écrivent sur le compte ; la dernière section dit quand ils entrent en jeu.
 
 ## Enchaînements qui marchent
 
@@ -32,6 +33,12 @@ indice de référence.
 `screen_technical_signals` pour des signaux datés. Ce sont deux questions différentes : « quels
 titres sont en survente aujourd'hui » n'est pas « quels titres ont croisé leur moyenne mobile
 cette semaine ».
+
+**« Qu'a publié la société ? »** → `get_company_reports`. Il liste les rapports déposés à la BRVM
+(rapports annuels, états financiers, rapports trimestriels et semestriels, commentaires
+d'activité) avec leur date de publication et leur lien, et joint à chaque rapport les chiffres et
+le dividende qui en ont été tirés puis validés. Pour une série sur plusieurs exercices,
+`get_company_financials` reste l'outil.
 
 ## Contraintes du screener
 
@@ -69,6 +76,45 @@ allez vraiment l'exploiter — sinon `history_summary` et `change_over_window_pc
 **Comparaison.** `compare_stocks` accepte deux ou trois actions. La troisième n'est débloquée que
 pour une session authentifiée à un compte éligible.
 
+## Comptes et rapports publiés
+
+**Ce que porte `get_company_financials`.** Un exercice par ligne : chiffre d'affaires ou produit
+net bancaire (`revenue`), résultat net, capitaux propres, dividende par action, marge nette et
+rentabilité des capitaux propres, croissance d'un exercice à l'autre. S'y ajoutent, quand le
+rapport les donne, les flux de trésorerie d'exploitation, d'investissement et de financement, le
+capex, le free cash-flow, la dette financière brute, la trésorerie, les dettes locatives et la
+dette nette. `debt_includes_leases` dit si la dette inclut les loyers : deux dettes nettes ne se
+comparent que si ce champ concorde.
+
+**Banques.** Quand `sector_class` vaut `financial_institution`, free cash-flow et dette nette n'ont
+pas de sens : les dépôts sont la matière première du bilan. Lisez à la place les crédits et dépôts
+de la clientèle, le ratio de solvabilité et le coût du risque. Ne calculez pas de dette nette pour
+une banque.
+
+**Provenance.** `provenance` donne, champ par champ, la source (`source_type`), le lien du rapport,
+sa date de publication, le niveau de confiance et le statut. `brvm_report` désigne un rapport
+officiel déposé à la BRVM ; `sikafinance` une donnée reprise d'un agrégateur tiers. La provenance
+d'un champ prime sur celle de la ligne : un même exercice peut mêler les deux. Quand vous citez un
+chiffre tiré d'un rapport, citez le rapport et sa date.
+
+**Devise et unité.** `currency` et `unit` sont conservés par exercice, tels que le rapport les
+donne (souvent `XOF` en `millions`). Sur les exercices anciens ils sont parfois absents : dites
+que l'unité n'est pas précisée plutôt que de la supposer, et ne mettez pas bout à bout deux
+exercices dont l'unité diffère.
+
+**Absences et contrôles.** Un champ que le rapport ne publie pas reste `null` : signalez-le, ne
+l'estimez pas. `accounting_checks` indique si l'équilibre du bilan a été vérifié (`pass`) ou s'il
+n'était pas testable (`not_testable`).
+
+**Avantage concurrentiel.** `competitive_advantage` n'est renseigné que pour une analyse validée et
+sourcée : type d'avantage, thèse, justification, risques, rapport d'origine. Quand il vaut `null`,
+aucune analyse validée n'existe ; n'en improvisez pas une à sa place.
+
+**Données en attente.** Les deux outils n'exposent que des chiffres validés par l'administrateur.
+Un rapport listé par `get_company_reports` avec `financials: null` n'a pas encore de chiffres
+validés : son extraction attend la validation ou n'a pas été faite. Dites-le ainsi, sans conclure
+que la société n'a rien publié ni que le rapport ne contient rien.
+
 ## Restitution
 
 Tous les montants sont en franc CFA BCEAO (`XOF`). Chaque réponse porte la date des données
@@ -82,9 +128,19 @@ avant de commenter une variation.
 Les résultats sont informatifs et ne constituent pas un conseil en investissement personnalisé.
 Présentez les chiffres et ce qu'ils décrivent ; laissez la décision à l'utilisateur.
 
-## Compte connecté : lecture seule
+## Compte connecté
 
-`get_portfolio`, `get_alerts`, `get_notifications` et `get_community_ideas` lisent le compte de
-l'utilisateur. Aucun outil n'écrit. Une demande de création, de modification ou de suppression
-d'alerte, de position ou de transaction n'a pas d'outil correspondant : dites-le et renvoyez vers
-l'interface web de Pouls BRVM plutôt que de tenter un appel.
+`get_portfolio`, `get_alerts`, `get_notifications` et `get_community_ideas` lisent le compte sans
+rien y changer : ce sont eux qu'il faut appeler pour répondre à une question.
+
+Les outils préfixés `poulsbrvm_` écrivent — créer ou renommer un portefeuille, enregistrer des
+positions, saisir une opération, poser une alerte, suivre un auteur, commenter, enregistrer une
+stratégie, piloter le graphique du Trading Studio ouvert. Ne les appelez que si l'utilisateur
+demande le changement, et seulement quand la cible et les valeurs sont sans ambiguïté.
+
+Trois précautions tiennent à ce que font réellement les endpoints. `poulsbrvm_save_portfolio`
+remplace la liste entière des positions : une ligne omise est retirée, donc relire le portefeuille
+avant de le réécrire. Les cinq outils `poulsbrvm_delete_*` suppriment définitivement, demandez
+confirmation et restituez le contenu supprimé que la réponse renvoie, seule façon de le
+reconstituer. L'abonnement, le paiement, le code promo et le numéro WhatsApp ne se modifient pas
+depuis l'assistant : renvoyez vers la page que l'outil indique.
