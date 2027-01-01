@@ -63,6 +63,11 @@ les deux — précisez laquelle vous citez. Une ligne portant `amount_conflict: 
 libellés du même détachement avec des montants divergents (séparateur de milliers lu comme une
 virgule décimale) ; le montant le plus élevé est retenu. `unparsed_dates` liste les libellés
 illisibles : mentionnez-les si la question porte sur l'exhaustivité.
+Le dividende par exercice (`dividend_per_share`) est **net d'IRVM**, par action au nombre de titres
+actuel : c'est lui qui sert au rendement. Le brut (`gross_dividend_per_share` dans `get_dividends`,
+`dividend_gross_per_share` dans `get_company_financials`) et l'année de paiement ne sont renseignés
+que si un rapport vérifié les donne ; ne déduisez pas le brut d'un taux d'impôt, et dites « net »
+quand vous citez le montant.
 
 **Variation du jour.** Le serveur recalcule `change` et `change_percent` depuis `close` et
 `previous_close`. N'utilisez aucun autre champ de variation, même s'il apparaît dans une réponse
@@ -86,10 +91,20 @@ capex, le free cash-flow, la dette financière brute, la trésorerie, les dettes
 dette nette. `debt_includes_leases` dit si la dette inclut les loyers : deux dettes nettes ne se
 comparent que si ce champ concorde.
 
+**Part du groupe.** Le BPA et les capitaux propres suivent la part du groupe quand le rapport la
+publie ; c'est le cas de Sonatel et d'Orange Côte d'Ivoire. Une exception, décrite sur la page
+Méthodologie : TotalEnergies Marketing Sénégal (TTLS), exercice 2025. La part des minoritaires
+imprimée dans ses comptes consolidés est égale à la quote-part des sociétés mises en équivalence ;
+elle n'est pas retenue, et le BPA porte sur le résultat consolidé total. La réponse de
+`get_company_financials` pour TTLS porte alors un champ `method_exception` : dites-le quand vous
+citez ce BPA ou ce PER.
+
 **Banques.** Quand `sector_class` vaut `financial_institution`, free cash-flow et dette nette n'ont
 pas de sens : les dépôts sont la matière première du bilan. Lisez à la place les crédits et dépôts
 de la clientèle, le ratio de solvabilité et le coût du risque. Ne calculez pas de dette nette pour
-une banque.
+une banque. `solvency_ratio_source` dit d'où vient le ratio de solvabilité : `brvm_report` pour le
+rapport de la banque, `sikafinance` pour un ratio repris de Sika Finance qu'aucun rapport vérifié ne
+confirme. Dans ce second cas, citez-le comme une donnée Sika Finance.
 
 **Provenance.** `provenance` donne, champ par champ, la source (`source_type`), le lien du rapport,
 sa date de publication, le niveau de confiance et le statut. `brvm_report` désigne un rapport
