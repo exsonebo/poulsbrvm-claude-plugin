@@ -91,6 +91,14 @@ capex, le free cash-flow, la dette financière brute, la trésorerie, les dettes
 dette nette. `debt_includes_leases` dit si la dette inclut les loyers : deux dettes nettes ne se
 comparent que si ce champ concorde.
 
+**Part du groupe.** Le BPA et les capitaux propres suivent la part du groupe quand le rapport la
+publie ; c'est le cas de Sonatel et d'Orange Côte d'Ivoire. Une exception, décrite sur la page
+Méthodologie : TotalEnergies Marketing Sénégal (TTLS), exercice 2025. La part des minoritaires
+imprimée dans ses comptes consolidés est égale à la quote-part des sociétés mises en équivalence ;
+elle n'est pas retenue, et le BPA porte sur le résultat consolidé total. La réponse de
+`get_company_financials` pour TTLS porte alors un champ `method_exception` : dites-le quand vous
+citez ce BPA ou ce PER.
+
 **Banques.** Quand `sector_class` vaut `financial_institution`, free cash-flow et dette nette n'ont
 pas de sens : les dépôts sont la matière première du bilan. Lisez à la place les crédits et dépôts
 de la clientèle, le ratio de solvabilité et le coût du risque. Ne calculez pas de dette nette pour
