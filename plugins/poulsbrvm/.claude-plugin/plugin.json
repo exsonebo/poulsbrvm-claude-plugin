@@ -1,6 +1,6 @@
 {
   "name": "poulsbrvm",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Analyse du marché BRVM dans Claude : cours, indices, dividendes, comptes annuels et rapports publiés avec leur source, filtres de la cote, suivi du portefeuille, des alertes et du Trading Studio. Nécessite un compte Pouls BRVM avec un abonnement en cours : l'authentification OAuth se fait au premier /mcp.",
   "author": {
     "name": "Pouls BRVM",

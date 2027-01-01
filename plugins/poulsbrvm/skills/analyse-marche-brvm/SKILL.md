@@ -103,12 +103,12 @@ citez ce BPA ou ce PER.
 pas de sens : les dépôts sont la matière première du bilan. Lisez à la place les crédits et dépôts
 de la clientèle, le ratio de solvabilité et le coût du risque. Ne calculez pas de dette nette pour
 une banque. `solvency_ratio_source` dit d'où vient le ratio de solvabilité : `brvm_report` pour le
-rapport de la banque, `sikafinance` pour un ratio repris de Sika Finance qu'aucun rapport vérifié ne
-confirme. Dans ce second cas, citez-le comme une donnée Sika Finance.
+rapport de la banque, `poulsbrvm` pour un ratio des données de Pouls BRVM qu'aucun rapport vérifié ne
+confirme encore. Dans ce second cas, citez-le comme une donnée Pouls BRVM.
 
 **Provenance.** `provenance` donne, champ par champ, la source (`source_type`), le lien du rapport,
 sa date de publication, le niveau de confiance et le statut. `brvm_report` désigne un rapport
-officiel déposé à la BRVM ; `sikafinance` une donnée reprise d'un agrégateur tiers. La provenance
+officiel déposé à la BRVM ; `poulsbrvm` une donnée de Pouls BRVM non encore relevée dans un rapport. La provenance
 d'un champ prime sur celle de la ligne : un même exercice peut mêler les deux. Quand vous citez un
 chiffre tiré d'un rapport, citez le rapport et sa date.
 
